@@ -163,7 +163,7 @@ Most people won't need these. Set them in the environment of the OpenCode server
 
 ```bash
 bun install
-bun run build
+bun run compile
 bun run test
 ```
 
