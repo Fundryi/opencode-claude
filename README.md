@@ -57,14 +57,16 @@ You need [OpenCode](https://opencode.ai) 2.x and the [Claude Code CLI](https://w
 1. Add the plugin:
 
    ```bash
-   opencode plugin add @openchamber/opencode-claude
+   opencode plugin add github:Fundryi/opencode-claude
    ```
 
    Or add it to `~/.config/opencode/opencode.json` yourself:
 
    ```json
-   { "plugins": ["@openchamber/opencode-claude"] }
+   { "plugins": ["github:Fundryi/opencode-claude"] }
    ```
+
+   Load only one copy: remove `@openchamber/opencode-claude` or a local folder path from `plugins` first, or the models show up twice.
 
 2. Sign in. If you already use Claude Code in a terminal, you're probably signed in. Check with `claude auth status`. Otherwise:
 

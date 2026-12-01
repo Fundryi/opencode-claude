@@ -12,6 +12,7 @@ Maintained fork of `openchamber/opencode-claude` (MIT; upstream archived at 1.7.
 - `bun install`, `bun run build`, `bun test/run.ts`.
 - Run tests without the `OPENCHAMBER_*` variables a shell inside OpenChamber inherits: `OPENCHAMBER_RUNTIME` renames the tool bridge and breaks tests. On Windows, `smoke.ts`, `cli-probes`, `config-dirs` and `setup-order` fail on Unix-path assumptions from upstream.
 - The built plugin updates the Claude Agent SDK by itself at every start (`src/sdk-update.ts`), so `package.json` and `bun.lock` can change without anyone editing them. Commit those bumps with the next change.
+- `dist/` is committed, so `opencode plugin add github:Fundryi/opencode-claude` installs without a build step. Run `bun run build` before every commit; a commit with stale `dist/` ships old code.
 - Build and release locally. No GitHub Actions or any other CI; do not add workflow files.
 - Prefer a real check (a live OpenCode turn, title, compaction) over new test code. If a test is needed, extend an existing one.
 

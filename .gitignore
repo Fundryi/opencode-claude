@@ -1,5 +1,4 @@
 node_modules/
-dist/
 test/.node-dist/
 *.tsbuildinfo
 .DS_Store
