@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.8.0 - 2026-12-01
+
+- **Install as an OpenChamber extension**: add
+  `https://github.com/Fundryi/opencode-claude` in OpenChamber's Settings →
+  Extensions and allow it to add the plugin to OpenCode. OpenChamber offers
+  new versions as updates.
+- **Install from GitHub without building**: the built plugin is in the repo,
+  so `opencode plugin add github:Fundryi/opencode-claude` works too.
+- **Installs its own packages**: a copy without them installs them at the
+  first start with Bun, or npm when Bun is missing. A message sent during the
+  install waits and works once it is done, without a restart. SDK updates
+  also fall back to npm.
+
 ## 1.7.2 - 2026-11-23
 
 - **Runs in OpenChamber's Node server**: the local proxy used `Bun.serve`, so

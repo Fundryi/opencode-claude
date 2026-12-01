@@ -3,6 +3,9 @@
  * Import failure is surfaced as unavailable — detect must not report ready.
  */
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildClaudeCodeChildEnv, gatewayProbeEnv, probeSettingsEnv, settingsEnv } from "./auth-env.js";
 import { isClaudeEffort, type ClaudeEffort } from "./constants.js";
 import {
@@ -14,6 +17,33 @@ import { log } from "./log.js";
 import { hasDiscoveredModels } from "./models.js";
 
 type SdkModule = typeof import("@anthropic-ai/claude-agent-sdk");
+
+const PLUGIN_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+
+function exportTarget(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  if (!value || typeof value !== "object") return undefined;
+  for (const key of ["import", "default"]) {
+    const found = exportTarget((value as Record<string, unknown>)[key]);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+export async function importDependency<T>(name: string): Promise<T> {
+  try {
+    return (await import(name)) as T;
+  } catch (error) {
+    try {
+      const dir = join(PLUGIN_ROOT, "node_modules", name);
+      const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      const entry = exportTarget(pkg.exports?.["."] ?? pkg.exports) ?? pkg.module ?? pkg.main ?? "index.js";
+      return (await import(pathToFileURL(join(dir, entry)).href)) as T;
+    } catch {
+      throw error;
+    }
+  }
+}
 
 let sdkModulePromise: Promise<SdkModule> | null = null;
 let sdkLoadError: Error | null = null;
@@ -39,9 +69,8 @@ function nonEmptyRecord(
 
 export async function loadClaudeAgentSdk(): Promise<SdkModule> {
   if (sdkModule) return sdkModule;
-  if (sdkLoadError) throw sdkLoadError;
   if (!sdkModulePromise) {
-    sdkModulePromise = import("@anthropic-ai/claude-agent-sdk")
+    sdkModulePromise = importDependency<SdkModule>("@anthropic-ai/claude-agent-sdk")
       .then((mod) => {
         sdkModule = mod;
         return mod;

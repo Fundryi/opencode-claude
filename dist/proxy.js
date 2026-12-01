@@ -19,7 +19,7 @@ import { classifyClaudeFailure, failureCodeFor, failureHintFor, failureStatusFor
 import { decodeClaudeModelSelection, EFFORT_HEADER, } from "./model-selection.js";
 import { getClaudeModels, isFastModelId, modelNameFromId, resolveClaudeModelId } from "./models.js";
 import { CONFIG_DIR_HEADER, DIRECTORY_HEADER, KIND_HEADER, SESSION_HEADER, } from "./constants.js";
-import { forkClaudeSession, startClaudeQuery, withGracefulStop, } from "./query.js";
+import { forkClaudeSession, importDependency, startClaudeQuery, withGracefulStop, } from "./query.js";
 import { clearForeignSessionId, conversationKeyFromMessages, findClaudeSessionFile, getForeignSessionId, getSessionLeafUuid, getSessionTurns, matchTurnHistory, recordTurnStart, rewindSessionTurns, lastChainEntryUuid, sessionChainAfterLeaf, sessionFileHasEntry, setForeignSessionId, } from "./session-store.js";
 import { log } from "./log.js";
 import { checkSubscriptionAuth } from "./detect.js";
@@ -1794,8 +1794,8 @@ export function coerceStringArgument(value, schema) {
 }
 export async function buildOpenCodeMcpServer(tools, pendingTools, onPark) {
     try {
-        const sdk = await import("@anthropic-ai/claude-agent-sdk");
-        const { z } = await import("zod");
+        const sdk = await importDependency("@anthropic-ai/claude-agent-sdk");
+        const { z } = await importDependency("zod");
         const createSdkMcpServer = sdk
             .createSdkMcpServer;
         const toolFactory = sdk.tool;

@@ -55,6 +55,7 @@ import {
 } from "./constants.js";
 import {
   forkClaudeSession,
+  importDependency,
   startClaudeQuery,
   withGracefulStop,
   type StoppableClaudeQueryHandle,
@@ -2178,8 +2179,10 @@ export async function buildOpenCodeMcpServer(
   onPark: () => void,
 ): Promise<Record<string, unknown> | undefined> {
   try {
-    const sdk = await import("@anthropic-ai/claude-agent-sdk");
-    const { z } = await import("zod");
+    const sdk = await importDependency<typeof import("@anthropic-ai/claude-agent-sdk")>(
+      "@anthropic-ai/claude-agent-sdk",
+    );
+    const { z } = await importDependency<typeof import("zod")>("zod");
     const createSdkMcpServer = (sdk as { createSdkMcpServer?: Function })
       .createSdkMcpServer;
     const toolFactory = (sdk as { tool?: Function }).tool;

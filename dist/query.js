@@ -3,11 +3,43 @@
  * Import failure is surfaced as unavailable — detect must not report ready.
  */
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildClaudeCodeChildEnv, gatewayProbeEnv, probeSettingsEnv, settingsEnv } from "./auth-env.js";
 import { isClaudeEffort } from "./constants.js";
 import { assertClaudeWorkingDirectory, isJsEntrypoint, resolveClaudeCodeExecutable, } from "./executable-path.js";
 import { log } from "./log.js";
 import { hasDiscoveredModels } from "./models.js";
+const PLUGIN_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+function exportTarget(value) {
+    if (typeof value === "string")
+        return value;
+    if (!value || typeof value !== "object")
+        return undefined;
+    for (const key of ["import", "default"]) {
+        const found = exportTarget(value[key]);
+        if (found)
+            return found;
+    }
+    return undefined;
+}
+export async function importDependency(name) {
+    try {
+        return (await import(name));
+    }
+    catch (error) {
+        try {
+            const dir = join(PLUGIN_ROOT, "node_modules", name);
+            const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+            const entry = exportTarget(pkg.exports?.["."] ?? pkg.exports) ?? pkg.module ?? pkg.main ?? "index.js";
+            return (await import(pathToFileURL(join(dir, entry)).href));
+        }
+        catch {
+            throw error;
+        }
+    }
+}
 let sdkModulePromise = null;
 let sdkLoadError = null;
 let sdkModule = null;
@@ -27,10 +59,8 @@ function nonEmptyRecord(value) {
 export async function loadClaudeAgentSdk() {
     if (sdkModule)
         return sdkModule;
-    if (sdkLoadError)
-        throw sdkLoadError;
     if (!sdkModulePromise) {
-        sdkModulePromise = import("@anthropic-ai/claude-agent-sdk")
+        sdkModulePromise = importDependency("@anthropic-ai/claude-agent-sdk")
             .then((mod) => {
             sdkModule = mod;
             return mod;

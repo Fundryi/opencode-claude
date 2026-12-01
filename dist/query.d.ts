@@ -1,5 +1,6 @@
 import { type ClaudeEffort } from "./constants.js";
 type SdkModule = typeof import("@anthropic-ai/claude-agent-sdk");
+export declare function importDependency<T>(name: string): Promise<T>;
 export declare function loadClaudeAgentSdk(): Promise<SdkModule>;
 /**
  * Copy a Claude session's chain up to `upToMessageId` into a new session

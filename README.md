@@ -1,7 +1,6 @@
 # opencode-claude
 
-[![npm](https://img.shields.io/npm/v/%40openchamber%2Fopencode-claude?style=flat&labelColor=100F0F&color=24837B)](https://www.npmjs.com/package/@openchamber/opencode-claude)
-[![GitHub release](https://img.shields.io/github/v/release/openchamber/opencode-claude?style=flat&labelColor=100F0F&color=205EA6)](https://github.com/openchamber/opencode-claude/releases/latest)
+[![Version](https://img.shields.io/github/package-json/v/Fundryi/opencode-claude?style=flat&labelColor=100F0F&color=24837B)](package.json)
 [![Discord](https://img.shields.io/badge/Discord-join.svg?style=flat&labelColor=100F0F&color=8B7EC8&logo=discord&logoColor=FFFCF0)](https://discord.gg/ZYRSdnwwKA)
 
 > [!NOTE]
@@ -54,19 +53,19 @@ Each OpenCode chat maps to one Claude Code session and resumes it on every messa
 
 You need [OpenCode](https://opencode.ai) 2.x and the [Claude Code CLI](https://www.npmjs.com/package/@anthropic-ai/claude-code) signed in to a Claude plan. OpenCode 1.x users stay on `@openchamber/opencode-claude@0.14`.
 
-1. Add the plugin:
+1. Add the plugin. Pick one way per machine; two copies show every model twice. Remove `@openchamber/opencode-claude` or a local folder path from `plugins` first.
+
+   **In OpenChamber (recommended):** open **Settings → Extensions**, add `https://github.com/Fundryi/opencode-claude` and allow **Add a plugin to OpenCode**. OpenChamber offers each new version as an update.
+
+   **In OpenCode without OpenChamber:**
 
    ```bash
    opencode plugin add github:Fundryi/opencode-claude
    ```
 
-   Or add it to `~/.config/opencode/opencode.json` yourself:
+   Or add `"github:Fundryi/opencode-claude"` to `plugins` in `~/.config/opencode/opencode.json` yourself.
 
-   ```json
-   { "plugins": ["github:Fundryi/opencode-claude"] }
-   ```
-
-   Load only one copy: remove `@openchamber/opencode-claude` or a local folder path from `plugins` first, or the models show up twice.
+   On its first start the plugin installs its own packages with Bun, or npm when Bun is missing, so one of them must be on `PATH`. That takes a few seconds; a message sent meanwhile waits and retries. At every start it also updates the Claude Agent SDK to the newest release.
 
 2. Sign in. If you already use Claude Code in a terminal, you're probably signed in. Check with `claude auth status`. Otherwise:
 
@@ -105,13 +104,13 @@ CLAUDE_CONFIG_DIR=~/.claude-work claude auth login --claudeai
 ```
 
 ```json
-{ "plugins": [{ "package": "@openchamber/opencode-claude", "options": { "configDirs": { "~/work": "~/.claude-work" } } }] }
+{ "plugins": [{ "package": "github:Fundryi/opencode-claude", "options": { "configDirs": { "~/work": "~/.claude-work" } } }] }
 ```
 
 **Compacting earlier.** On 1M models OpenCode compacts a chat near 850K tokens, and every step of a long chat re-reads all of it. To compact sooner, set `compactAt` in the plugin options; Claude still has its full window for a turn that runs over:
 
 ```json
-{ "plugins": [{ "package": "@openchamber/opencode-claude", "options": { "compactAt": 400000 } }] }
+{ "plugins": [{ "package": "github:Fundryi/opencode-claude", "options": { "compactAt": 400000 } }] }
 ```
 
 **Model fallback.** If Claude Code declines a request on one model and retries on another (for example Fable to Opus), you'll see a note in the reasoning, and the session switches to the model that's actually answering.
@@ -129,7 +128,7 @@ Your plan's limits go mostly to context: each step of an agent loop re-reads the
 
 | What you see | What to do |
 | --- | --- |
-| No Claude Code provider in OpenCode | Check that `plugins` in `opencode.json` includes `@openchamber/opencode-claude`, then restart OpenCode |
+| No Claude Code provider in OpenCode | Check that `plugins` in `opencode.json` includes `github:Fundryi/opencode-claude` (or OpenChamber lists the extension as allowed), then restart OpenCode |
 | Authentication error | Run `claude auth status`. If you're signed out or on an API key, run `claude auth login --claudeai` |
 | `claude` works with my company API key in the terminal but not in OpenCode | The plugin only runs on a Claude plan. With an API key or a company gateway you don't need this plugin at all: use OpenCode's built-in Anthropic provider |
 | "Model unavailable" on an old session | The model ids changed in 1.1. Pick the model again in that session |
@@ -139,7 +138,7 @@ Your plan's limits go mostly to context: each step of an agent loop re-reads the
 **Debug log.** Add `"options": { "debug": true }` to the plugin entry:
 
 ```json
-{ "plugins": [{ "package": "@openchamber/opencode-claude", "options": { "debug": true } }] }
+{ "plugins": [{ "package": "github:Fundryi/opencode-claude", "options": { "debug": true } }] }
 ```
 
 The log goes to `~/.local/share/opencode-claude/debug.log`. It records one line per turn with token usage (steps, context per step, cache reads and writes), which is the quickest way to see where your limits go.
@@ -172,7 +171,7 @@ To try a local build, point `plugins` at the checkout folder: `{ "plugins": ["/p
 
 Releases are cut with the **Release** workflow in GitHub Actions. It bumps the version, runs the tests, tags, and publishes to npm.
 
-Issues and pull requests are welcome at [openchamber/opencode-claude](https://github.com/openchamber/opencode-claude). Sibling plugins: [opencode-cursor](https://github.com/openchamber/opencode-cursor) and [opencode-commandcode](https://github.com/openchamber/opencode-commandcode).
+Issues and pull requests are welcome at [Fundryi/opencode-claude](https://github.com/Fundryi/opencode-claude). Sibling plugins: [opencode-cursor](https://github.com/openchamber/opencode-cursor) and [opencode-commandcode](https://github.com/openchamber/opencode-commandcode).
 
 ## License
 
