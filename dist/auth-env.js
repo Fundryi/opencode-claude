@@ -90,5 +90,6 @@ export function buildClaudeCodeChildEnv(baseEnv = process.env) {
     if (!env.CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH?.trim()) {
         env.CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH = String(MCP_DESCRIPTION_LIMIT);
     }
+    env.HINDSIGHT_DISABLED ??= "1";
     return env;
 }
